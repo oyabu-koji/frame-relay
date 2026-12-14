@@ -1,8 +1,26 @@
 # Tasklist — バックエンド連携
 
-## 状態・実行規則
+## 現行の引渡し先（2026-12-14・M10）
 
-- 計画日・実装開始日: 2026-09-28。明示された `$implement-steering` により実装工程を開始。各taskの状態を以下で管理し、受入は証跡が得られるまで未評価。入力は [確定仕様](../../docs/ideas/20260928-backend-integration.md)、要求とAC対応は [requirements.md](requirements.md)、設計・G0〜G6・V01〜V16は [design.md](design.md) を正本として併読する。
+**現行進捗の正本は[実機なし先行実装のtasklist](../20260929-device-independent-implementation/tasklist.md)のみ**。N00で引き渡した旧T01〜T26とT06A・T07Aの全28件について、当時の状態・合意・完了条件・失敗・部分証拠・未実施を本書に保持する。旧チェック欄を再開せず、実装・自動検証・実機確認・PRD受入の各結果は現行側だけに記録する。
+
+[確定仕様](../../docs/ideas/20260928-backend-integration.md#現行の着手条件と引渡し)と[DI](../../docs/ideas/20260929-device-independent-implementation.md)に従い、T05／G1と前段全体の完了待ちを解く。[全28件の対応表](../20260929-device-independent-implementation/tasklist.md#旧計画の依存責務対応)で担当を引き、現行各タスクの直接依存・開始／完了条件、[単独所有範囲](../20260929-device-independent-implementation/design.md#状態責務単独所有)、[残件ごとの再開条件](../20260929-device-independent-implementation/tasklist.md#残件ごとの再開条件)を使う。旧S0〜S5と現行の4段階は別の区分である。
+
+| 旧範囲 | 引渡し先と照合する事実 |
+| --- | --- |
+| T01〜T04 | N00・S20が隔離範囲と保全を確認。T03の値・Port・規則をS13・S21以降で再利用し、再実装しない。[EB・EI・ER](../20260929-device-independent-implementation/tasklist.md#4軸と証拠プロフィール)の証拠範囲を維持する |
+| T05・T06 | E-BI-08の後にS20・S25で認証付きの実通信・固定版実再生・停止・解放を隔離環境で確認。実回線・背景／ロック・端末保護・REC負荷と全経路の確認はS23・S49、A12・A14に残す。重大な方式判断は影響する処理だけを保留 |
+| T06A〜T12（T07Aを含む） | 登録はS22→S24のサーバー側とS21＋S22→S22Cの端末側に分ける。S23・S24Iで[転送条件](requirements.md#保存結果と転送受付)と動画別の結果を照合。G2Aの部分引渡し、実撮影のG2B、読取と解放のG2Cは[設計](design.md#現行の接続と直接依存)からA01・A02・A12へ渡す |
+| T13〜T16 | S26Aの資材調査、S26Jの候補処理、S26の試験用LUTによる結合、S25の固定版試験を先行。D02の正式資材・採用実LogとQ01の品質事前合意（G3）を揃えてA13で評価し、G5で採用を判断する |
+| T17〜T20 | S14・S21・S25・S27・S28・S34で表示、同一映像の実再生、明示確認、失効保存と登録別の全必要ACK後の差し替えを照合。新登録で旧確認を復元せず、応答不能の旧登録が必要な差し替えだけ無期限保留。A12・A14〜A17で実操作を確認 |
+| T21・T22 | S13・S25の使用権と同一媒体を段階3のS31〜S34へ引き渡す。S2V・S3Vで中断・競合・再起動を検証。端末上の復旧はA02・A12・A14〜A17、写真の最終鑑賞はA16、実削除はA17で確認 |
+| T23〜T26 | S23・S49、S2V〜S4V、H01→Q01で該当する実機票の枝ごとに条件と版を照合。文書同期はM01〜M06・M08・M10。A18・H02で[全34AC](../20260929-device-independent-implementation/tasklist.md#cfbi条件を残す受入対応)と[PRD全21要求・79AC](../20260929-device-independent-implementation/tasklist.md#prd-全21要求79acの個別台帳)の残件・証拠を照合し、実装・検証工程・PRD達成・初期版完成を別判定する |
+
+[実機票](../20260929-device-independent-implementation/tasklist.md#a01--dv-01-形式手動設定)は各票のStatusと枝ごとの直接依存を参照する。H01の準備版と隔離試験だけでは実機受入を満たさない。
+
+## 9月の状態・実行規則（履歴）
+
+- 計画日・実装開始日は2026-09-28。明示された `$implement-steering` により実装工程を開始した。以下のStatus・Owner・Files・Dependsは引渡し時の記録であり、DIの注記が現行の引渡し先を示す。要求とAC対応は [requirements.md](requirements.md)、G0〜G6・V01〜V16は [design.md](design.md) を参照する。
 - 今回の明示 `$implement-steering` は本steeringの実装依頼として受領した。各操作の既存許可と具体範囲をT01／T04で照合し、既に許可された同一範囲へ再確認を増やさない。稼働環境変更・実DB移行・旧データ操作は依頼の対象外であり、実機・接続・品質条件は各ゲートで確認する。
 - `pending`→`in-progress`→`done` を基本とし、障害・外部判断待ちは理由付き `blocked`、不要になったtaskは理由付き `cancelled` とする。書込みtaskは原則1件ずつ開始し、Ownerを実担当者名と実ファイルへ具体化してから編集する。完了条件と検証証拠を満たすまで `done` にしない。
 - mainが判断・割当・統合・最終diff・進捗更新を所有する。着手taskのOwnerは実担当と所有ファイルを示し、pending taskのOwnerは予定役割として扱う。workerには他者変更を戻さないことを伝える。共有store、撮影ID／共通Port、Composition、`ContentView.swift`、project設定、MediaVault共通finalizerを同時所有しない。引渡し時に前担当の差分と所有解除を確認する。
@@ -11,7 +29,7 @@
 - 撮影D01／D04／D02とCF-08／P09の原本生成・保存分類・結果commit・復旧は既存撮影steeringが所有する。**G2Aは外部保存store、G2Bは外部撮影保存事実、G2Cは本steering T11が実装する追加access契約の完成条件。** T07はG2Aだけを外部前提とし、T09は`OriginalAccessPort`の契約fakeで完了できる。T11が既存OriginalStore／共通LocalStoreの引渡し契約を拡張して内容世代・全内容識別・read lease／実解放を追加し、T12がG2Cを消費する。T07／T09はT11成果を待たず、T08／T10は外部G2待ちでもT06Aの登録基盤を使って先行可。
 - 必要な前提が欠けたtaskだけ停止し、依存しないtaskは同じsteering内で進められる。製品範囲・本人操作・品質・P0を変える判断はmainが影響・代案を提示して合意を得る。方式不成立を前景限定・全量取得必須・品質緩和へ置換しない。
 
-## 段階・ゲートの対応
+## 旧段階・ゲートの対応
 
 | 段階 | タスク | 開始／完了の境界 |
 | --- | --- | --- |
@@ -22,7 +40,7 @@
 | S4 確認・登録・後続契約 | T17〜T22 | 端末commitと全公開経路の失効ACK、再登録、G4障害証拠。写真／削除は契約まで |
 | S5 結合・引渡し | T23〜T26 | G6実回線・実機・品質・全AC追跡。実装完了／検証工程完了／PRD達成を別判定 |
 
-G0〜G6（G2はG2A／G2B／G2C）の全文はdesignを適用する。G3は品質試験前の具体案への本人合意、G5は実評価後の採用判定であり、互いに代用しない。Tasksは既存T01〜T26と追加T06A／T07Aの全28件。現在の状態は各taskを参照する。
+G0〜G6（G2はG2A／G2B／G2C）の全文はdesignを適用する。G3は品質試験前の具体案への本人合意、G5は実評価後の採用判定であり、互いに代用しない。以下のTasksは全28件の履歴を示す。
 
 ## Tasks
 
@@ -80,13 +98,14 @@ G0〜G6（G2はG2A／G2B／G2C）の全文はdesignを適用する。G3は品質
   - Stop: 観測できない媒体経路、cellular漏出、認証／版混在、背景不成立、Range負荷の重大制約は製品拡張前に比較案へ戻す。P09未完了を理由に本探索を終盤へ送らない。
   - Scope (2026-09-29): T03／T04の完了後、`/private/tmp/fr-backend-20260928-hqkp_gij/T05/` の合成byte・使い捨てDB・probe／証跡だけをworkerへ割当。T04 snapshotはread-only参照。in-process APIの固定Range、認証欠落、公開pointer更新後の旧版要求を測定し、全hash量・transaction／writer競合・媒体byteを記録する。性能閾値・方式・運用値は採用せず、実動画・実再生・ネットワークの証拠と混同しない。実機／回線条件は本人へ確認中、Simulator列挙だけではG1の必須観測を満たさない。
   - Partial result (2026-09-29, E-BI-08): 2,097,169 byteの合成V1から`bytes=1024-2047`を取得し、206・1,024媒体byteと固定ID／hash／size／Rangeの一致を確認。全hashは2回・計4,194,338 byte、2回目は`BEGIN IMMEDIATE`内。別requestでその間の他writerが`SQLITE_BUSY`、応答後に取得可能と確認。認証欠落401、不正Range416、V2公開後V1のGET／Range／If-Range付き再開は3件とも409・媒体byte 0（JSON bodyは存在）。正常完了とiterator明示closeで媒体descriptor解放を確認。公開前受理descriptorはV2後もV1 byteを返す既存挙動を別のservice直接呼出で観測。配布台帳／失効ACKの新要件は未実装のまま。mainがprobe・全論理DB差分・外部保全結果を確認した。
-  - Blocked / resume: 実行先一覧に利用可能なiPhone実機がなく、本人への接続可否確認は未回答。LAN／外出先Wi-Fi＋Tailscaleの実経路、背景／ロックupload／downloadと復帰callback・保護条件、認証付き固定版実再生、基礎回線切替、REC相当停止・一時量／実解放の必須観測は未実施。再開には対象端末／OS・接続可能状態、隔離APIの接続先／portと回線条件、使用する非私的な再生可能fixtureを具体化する。未回答を許可やG1成立と扱わない。T06とその全依存taskはpendingを維持し、前景限定・全量取得必須へ要求を縮小しない。撮影P09待ちだけを理由に停止したものではなく、独立して可能な本Range観測は実施済み。
+  - Blocked / resume: 2026-09-29時点。実行先一覧に利用可能なiPhone実機がなく、本人への接続可否確認は未回答。LAN／外出先Wi-Fi＋Tailscaleの実経路、背景／ロックupload／downloadと復帰callback・保護条件、認証付き固定版実再生、基礎回線切替、REC相当停止・一時量／実解放の必須観測は未実施。再開には対象端末／OS・接続可能状態、隔離APIの接続先／portと回線条件、使用する非私的な再生可能fixtureを具体化する。未回答を許可やG1成立と扱わない。当時はT06とその全依存taskをpendingとした。撮影P09待ちだけを理由に停止したものではなく、独立して可能な本Range観測は実施済み。
+  - DI引渡し。E-S20-04・E-S25・E-S27-01は別の隔離証拠。前景限定・全量取得必須へ縮小せず、実機の残件をQ01・A12・A14で照合する。T05全体をT06以降の開始条件にしない。
 
 - [ ] **T06 通信方式・API・schema・運用値を判断する**
   - Status: pending
   - Owner: main（必要な製品判断を本人と合意）。
   - Files: 本steeringdesign／tasklist、将来変更するMediaVault実ファイルの所有一覧。稼働DBは対象外。
-  - Depends: T02、T04、T05。
+  - Depends: 旧計画はT02、T04、T05。DIではS20・S26Aの調査、保存・登録・公開等の独立作業を先行し、実測が必要な判断とその直接依存だけを保留する。
   - Done when: G1証拠から採用／棄却理由を記録し、論理契約を具体API・DTO・schema・ID・DB制約・保存順序へ割り当てる。認証・接続先照合・初回登録／同一操作照会・再登録の具体手段、全内容識別方式、状態payload／頻度／量、retry・backoff、一時媒体方式／上限／期限、通信保護・必要設定を根拠とともに決める。全媒体取得入口の現公開対象照合・配布commitと全公開更新の短い確定区間を定める。端末製品storeの結合はG2A後のT07へ残す。
   - Verify: V03〜V09、V12、V16の観測方法と各adapter／公開経路の所有を照合。AC-BI-07、AC-BI-08、AC-BI-14、AC-BI-18、AC-BI-31。未合意値・新規依存の自動採用がない。
   - Stop: 要求に影響する通信／配信方式変更は影響と代案を提示して再合意。D04未完了はT07の製品store決定だけを保留し、本taskの独立backend契約の完了を妨げない。
@@ -104,7 +123,7 @@ G0〜G6（G2はG2A／G2B／G2C）の全文はdesignを適用する。G3は品質
   - Status: pending
   - Owner: iOS store worker。撮影共有storeの実ファイルは単一所有者から引渡しを受ける。
   - Files: `Application/MediaOperations/`のstore境界、`Platform/LocalStore/`の連携adapter、対応`FrameRelayTests/`。原本保存復旧の再実装は含めない。
-  - Depends: T03、T06。**製品adapter結合と完了には外部G2A（撮影D04／P09の保存store契約・証拠・所有引渡し）だけが必要。G2B／G2CやT11は依存ではない。** 使い捨てstore比較は先行可。
+  - Depends: 旧計画はT03、T06と、製品接続時のG2A（撮影D04／P09の保存store契約・証拠・所有引渡し）。使い捨てstoreの比較は先行可。G2B／G2CやT11は待たない。DIではD01と分離したS11・S12のdisk部分をS21に引き渡す。端末保護等はA02。
   - Done when: 固定対象・本人意思・結果・確認／失効・同期outboxを期待世代付きの単一writerでcommitし、再openで読める。commit前後の不明・未知schema・破損・容量不足・ロック保護を空store／成功に変えず、撮影正本と二重化しない。
   - Verify: V04のdisk再読戻し・commit境界障害。AC-BI-05、AC-BI-11、AC-BI-20、AC-BI-23。メモリ内成功・親contextへのsaveだけを確定証拠にしない。
   - Stop: G2Aの保存store引渡し欠落・未解決のschema衝突・同時所有では製品接続を停止し、探索storeで代用しない。未実装のG2Cを停止理由にしない。
@@ -149,7 +168,7 @@ G0〜G6（G2はG2A／G2B／G2C）の全文はdesignを適用する。G3は品質
   - Status: pending
   - Owner: mainが指定した撮影連携worker。共有Port／Compositionの編集権を一人へ引き渡す。
   - Files: `Application/Ports/`、連携`MediaIO/`、撮影coordinatorの接続窓口、既存`Platform/OriginalStore/`／共通`LocalStore/`の内容対応・read lease追加、Composition、対応test。共有ファイルは撮影担当から引渡し。
-  - Depends: T07、T09、**外部G2A／G2B（撮影D01／D04・CF-08／P09の保存store・確定参照／保存結果・復旧／REC状態の引渡しと証拠）**。G2Cは本taskが生成する成果。
+  - Depends: 旧計画はT07、T09、**外部G2A／G2B（撮影D01／D04・CF-08／P09の保存store・確定参照／保存結果・復旧／REC状態の引渡しと証拠）**。G2Cは旧T11の成果。DIではS12・S41の試験入力とS13・S23・S41の使い捨て実ファイルで先行し、A01・A02の実撮影事実と分ける。
   - Done when: 撮影の確定参照・保存分類を基に同じstoreの引渡し契約を拡張し、独立した内容世代・全内容識別を永続対応付ける。撮影設定世代／commit revisionを流用せず、再起動／再試行で再採番せず同一内容を安定照合する。`OriginalAccessPort`・read lease／全reader実解放receiptを新規実装し、T09のfakeを具象へ置換する。REC受理から保存／異常処理終了まで抑止し、端末実停止と全lease解放を分離してG2Cを完成する。原本世代の別正本、原本書込・保存分類・撮影復旧の二重実装は作らない。
   - Verify: V02、V07、V15。AC-BI-02、AC-BI-09、AC-BI-10、AC-BI-28。内容対応commit前後中断・再open／再試行・別store更新でも同一対応、別内容／不明の拒否、複数readerと再起動後の全解放照合を確認。Mac停止ACKをREC条件にせず、探索unknownを正常化しない。G2C証拠をT12／T21／T23へ渡す。
   - Stop: G2A／G2Bの撮影保存事実・store契約欠落や所有衝突、原本生成／分類／復旧自体の不足は該当実接続を止めて撮影担当へ返す。内容世代／access／解放receiptの未実装は本taskの作業であり着手停止条件にしない。これらを正しく実装・検証できない場合はG2C未完了として依存する実原本受入を止める。
@@ -158,7 +177,7 @@ G0〜G6（G2はG2A／G2B／G2C）の全文はdesignを適用する。G3は品質
   - Status: pending
   - Owner: iOS／backend結合worker（書込みは各所有範囲を順次引渡し）、mainがG4を判定。
   - Files: T06A／T07AとT07〜T11の連携adapter・対応test、許可された実原本・隔離保存先の証跡。撮影原本／稼働データは改変しない。
-  - Depends: T07A、T10、T11（G2C完成、入力のG2A／G2B証拠）、G0の具体的原本・保存先使用範囲。
+  - Depends: 旧計画はT07A、T10、T11（G2C完成、入力のG2A／G2B証拠）、G0の具体的原本・保存先使用範囲。DIではS24Iの試験原本を先行し、A12の実撮影原本転送に当該G2B・G2Cを適用する。拒否試験は正常保存を待たない。
   - Done when: 接続先とサーバー／端末の確定登録・世代を照合してから、T11の内容識別／使用権を用い、撮影が確定した同一原本からMacの最終保存先まで全内容を対応付ける。原本不変、送信／保存／検証の時点分離、証拠後変換受付、再起動照合を実I/Oで示す。部分／不明／アクセス不能を拒否し、使用した媒体と保証限界を記録する。
   - Verify: V02〜V04、V13。AC-BI-02〜05。登録不明／別接続先を拒否し、登録応答欠落復旧後も同じ登録・内容で照合する。端末disk証拠と独立した保存先読戻しを照合してG4を更新し、fixture成功を実原本成功に流用しない。
   - Stop: G2C未完了、接続先／登録未確定、原本との対応不明、保存証拠欠落なら依存する受入を保留。実保存先に接続不能でも別fixtureを実受入の代用にしない。
@@ -167,7 +186,7 @@ G0〜G6（G2はG2A／G2B／G2C）の全文はdesignを適用する。G3は品質
   - Status: pending
   - Owner: main（担当側が案を作成し本人へ提示）、撮影担当からD02を受領。
   - Files: 本steeringdesign／tasklistの判断台帳・合意証跡。許可素材の識別一覧を記録し、私的媒体自体はrepoへ追加しない。
-  - Depends: T02、T06、撮影D02の採用実Log・標準変換資材／版／由来／利用条件。T12完了は本提案の前提にしない。
+  - Depends: 旧計画はT02、T06、撮影D02の採用実Log・標準変換資材／版／由来／利用条件。T12完了は本提案の前提にしない。DIではS26Aの調査・比較案を先行し、技術試験とQ01・A13の合意／評価を分ける。
   - Done when: 縦横・24／30fps、肌／空／暗部／細部／動き・音声を含む具体素材、1080p HEVC等の候補、本人iPhone・明るさ等の表示条件、色と圧縮を分ける比較方法、技術照合と許容範囲を提案し、品質試験前に本人合意を記録する。未選定の出力を採用値にしない。
   - Verify: V10の試験計画照合。AC-BI-16、AC-BI-17、AC-BI-32。G3の対象素材・候補・表示条件・方法・許容範囲・合意日時が揃う。
   - Stop: D02未選定、資材根拠／利用条件不明、具体案への本人合意未取得なら品質試験を開始しない。一般的な評価方針の合意だけでG3通過にしない。
@@ -176,7 +195,7 @@ G0〜G6（G2はG2A／G2B／G2C）の全文はdesignを適用する。G3は品質
   - Status: pending
   - Owner: backend変換worker（T08のjob接点は所有引渡し後）。
   - Files: T06で指定したMediaVault変換worker／authority／生成物記録、対応test。最終公開pointerはT17の共通判定へ接続する。
-  - Depends: T08、T10、T13（G3）。
+  - Depends: 旧計画はT08、T10、T13（G3）。DIではS24→S26Jの候補処理・既知入力の機能試験を先行する。S26の正式変換に適合資材が必要。
   - Done when: 採用実Logに適合する標準変換と出力候補を実装し、原本・資材・設定・変換版・生成物identityを保持する。原本と旧公開版を上書きせず、変換だけ失敗した場合は検証済み原本から再試行する。候補生成と公開を分ける。
   - Verify: V03、V10。AC-BI-06、AC-BI-16、AC-BI-17。原本不変、実色変換、fps／向き／構図／音声／日時／開始終端／AV同期を技術照合し、compress-only・タグ変更・二重変換・無断補正を拒否する。品質採用はT16。
   - Stop: 未検証原本、Log／変換資材の対応不明、禁止補正や旧公開上書きが必要な経路は停止。
@@ -185,7 +204,7 @@ G0〜G6（G2はG2A／G2B／G2C）の全文はdesignを適用する。G3は品質
   - Status: pending
   - Owner: iOS再生workerとbackend配信workerをmainが順次割当。
   - Files: `Platform/Playback/`、`Platform/TemporaryMedia/`、連携Remote adapter、Playback用Application、MediaVault固定result配信／integrity、対応test。
-  - Depends: T06、T07、T09、T14。
+  - Depends: 旧計画はT06、T07、T09、T14。DIではS13・S20・S21の必要部分からS25へ渡す。試験映像の再生はT14の正式変換やA13の出力採用を待たない。
   - Done when: 原本・変換版・映像・配信内容・公開世代をmanifestで固定し、認証・Range／seek・切断再開・実再生tokenを共通gateと接続する。manifestだけで配信許可／本人確認を作らず、公開後の旧版取得拒否を自動V2差替え／redirect／混在へ変換しない。部分／完全取得、用途別使用権、一時使用量／回収、local再生を分離する。T17前は公開判定fake／隔離候補fixtureで検証し、製品配布はT17の全取得入口・台帳・公開ゲート接続後だけ有効にする。
   - Verify: V05、V09、V11、V12、V15。AC-BI-07、AC-BI-15、AC-BI-18〜20、AC-BI-22、AC-BI-30。V1 manifestのみ→V2公開→V1 GET／Range／再開拒否をfakeで与え、媒体混在・自動差替え・確認確定なしを確認。受理済み進行中応答とlocal再生は区別し、失効後の旧tokenで確認しない。実公開競合はT17／T22へ渡す。
   - Stop: AVPlayer等の独自取得をgateで制御／観測できない場合や旧版拒否を迂回する場合は方式判断へ戻す。全量取得・恒久コピーを黙って標準化せず、T17未接続で製品配布を開かない。
@@ -248,7 +267,7 @@ G0〜G6（G2はG2A／G2B／G2C）の全文はdesignを適用する。G3は品質
   - Status: pending
   - Owner: 結合試験worker、mainが修正を所有者へ順次割当。
   - Files: T06A／T07AとT07〜T21対応の統合test／許可された障害注入点、本steering証跡。修正範囲は原因ごとに確定。
-  - Depends: T10、T12、T17、T18、T19、T20、T21。
+  - Depends: 旧計画はT10、T12、T17、T18、T19、T20、T21。DIの非実機試験はT12の実原本受入を待たない。各操作の必要接続をS2V・S3Vで照合する。
   - Done when: 初回登録・内容対応／lease・操作意図・保存証拠・確認／失効・ACK・公開・再登録・後続fake consumerの境界中断、古い応答、容量／保護障害、世代競合を再起動後の実記録で照合する。V1媒体配布受理とV2公開の両順序を全取得入口で再現し、不明の保持・本人意思・旧確認非復活・個別継続と共通待機を確認して未解決を記録する。
   - Verify: V01〜V04、V09、V11〜V16。AC-BI-04〜06、AC-BI-11〜13、AC-BI-18、AC-BI-20〜30、AC-BI-33。V1 manifestのみ→V2公開→V1 GET／Range／再開はbyte 0、V2自動差替え／redirect／混在／確認なし。V1受理commit先行なら進行中応答を含む必要ACK待ち、失効commit／公開後の旧応答・local再生で旧確認非復活。既受理端末の公開後再要求も拒否し、不通だけならvalid維持。初回登録応答欠落／通常再起動の重複なしと内容対応安定・実解放も実記録で確認し、後続実削除／実写真復旧は未確認として分ける。
   - Stop: 未解決の損失・重複登録・内容取り違え・誤verified／valid・早期ACK／公開・公開後に新たに到着した旧版GET／Range／再開へのbyte返却、再起動での本人意思消失があれば依存受入を停止し、単なるfinding記録で解決扱いしない。公開前の配布受理済み応答は必要ACK／旧確認非復活を別に検証する。
@@ -275,7 +294,7 @@ G0〜G6（G2はG2A／G2B／G2C）の全文はdesignを適用する。G3は品質
   - Status: pending
   - Owner: mainが統合、永続6文書は所有を明示したdocument_author、docsレビューはdoc_reviewerがread-onlyで担当。
   - Files: `docs/product-requirements.md`、`functional-design.md`、`architecture.md`、`repository-structure.md`、`development-guidelines.md`、`glossary.md`の安定した変更、本steering要求／設計／tasklist。入力仕様・既存撮影steeringは変更しない。
-  - Depends: T24。途中から証跡台帳の追記は可、完了判定は全結果と残件が揃ってから。
+  - Depends: 旧計画はT24。途中から証跡台帳の追記は可、完了判定は全結果と残件が揃ってから。DIの文書同期はT24の実機受入を待たない。
   - Done when: BI-01〜BI-14／AC-BI-01〜AC-BI-34の各条件に今回証拠・結果・部分達成・未実施／未達・後続担当を付ける。PRDの全21要求・79ACを**各IDにつき1行**へ展開し、既存撮影証跡と照合して条件別の残件を保つ。範囲行・総数だけで代用せず、全P0とR3を維持する。回答済みU1〜U3等と安定した構造／規則／用語を同期し、未選定値は採用済みにしない。
   - Verify: V16。AC-BI-31、AC-BI-34。現行PRDのID集合との全件一致・重複なし、requirementsの34行とtask／V／証跡の対応、docsのread-onlyレビューfinding、所有外diff不変を確認する。
   - Stop: AC欠落、集約による部分条件の消失、未実施を合格にする記載、入力仕様変更が必要な矛盾は完了を停止。仕様再確定は別の明示workflowへ戻す。
@@ -285,6 +304,7 @@ G0〜G6（G2はG2A／G2B／G2C）の全文はdesignを適用する。G3は品質
   - Owner: main。
   - Files: 本steering3文書の最終状態・証跡・残課題。両repo最終diffは読取り確認。
   - Depends: T25と全必須task／G0〜G6の結果確認。
+  - DIではH01が実機票を準備し、H02が全本体・A01〜A18・M01〜M10の結果を照合する。以下の検証入力は旧計画の引渡し案であり、本書から別Workflowを開始しない。
   - Done when: 実装完了・検証工程完了・対応PRD要求達成を別々に根拠付き判定し、未達／必須未実施がある範囲を閉じない。実装可能な必須ケースの未解決調査を残したまま検証工程完了としない。写真登録・実整理／破棄・削除復旧・写真最終鑑賞・撮影残件を後続へ引き渡し、所有外変更がないことを確認する。
   - Verify: V16、AC-BI-34。最終diff、task状態、34AC／79AC台帳、環境・コマンド・証跡・未確認範囲を照合。次の明示 `$validate-implementation .steering/20260928-backend-integration/` に渡せる入力を示す。
   - Stop: task状態と実diffの不一致、G5／G6不足、未解決必須findingがあれば該当判定を未完了にする。validation workflowを暗黙に開始せず、validation中に本書を改変しない。
@@ -314,7 +334,9 @@ G0〜G6（G2はG2A／G2B／G2C）の全文はdesignを適用する。G3は品質
 | 2026-09-28 | 開始時baselineとの内容照合 | 確認済み（main最終確認へ引渡し） | `/private/tmp/fr-backend-steering-fix-r6c5i11_/manifest.json`の125ファイルSHA-256と比較し、変更は本steering3文書のみ、所有外変更0、新規ファイル0。既存のmemo等の差分を保持 |
 | 2026-09-28 | build／アプリ・backend試験／外部通信／起動／実データ／品質 | 未実施 | 今回は既存計画の修正と文書静的確認のみ。28task・全ACは未着手／未評価、G1〜G6・実機／品質の通過証拠にはしない |
 
-### 実装時に追記する証跡の形式
+### 実装時の証跡（2026-09-28〜29）
+
+下記パスは当時の保存先。旧 `/private/tmp` の連携証跡・計画修正用ディレクトリは2026-12-14時点で取得不能。後続の隔離試験と証跡の保全状況は[現行tasklist](../20260929-device-independent-implementation/tasklist.md)を参照する。
 
 | 証跡ID | 日時・担当・task／V／AC | 環境と対象 | 操作・観測 | 結果と限界 | 保存先 |
 | --- | --- | --- | --- | --- | --- |
@@ -355,11 +377,13 @@ T05は次のcommandを1回実行した。`T05/launch.py`も再実行時に新run
 - T25の個別AC台帳は `AC ID / 条件 / 関連BI・task・V / 証跡ID / 判定 / 部分達成 / 未実施理由・残条件 / 後続担当` を持つ。既存撮影steeringの証拠は参照し、本steeringの達成に無条件転記しない。
 - 成功したチェックは新変更・失敗・未解決懸念がなければ理由なく反復しない。失敗修正後は影響範囲に必要な確認を再実行する。
 
-## 振り返り・残課題
+## 振り返り・残課題（2026-09-29時点）
 
 - 計画作成日: 2026-09-28。実装完了日: 未完了。
 - 計画との差分: 2026-09-28のレビュー3件を受け、公開後の旧版取得拒否、G2A／G2BとT11製G2Cの責務分離、T06A／T07Aの初回登録基盤を3文書へ同期。その後の明示実装依頼によりT01〜T04を完了し、T05の独立Range測定まで実施。全28task中done 4、blocked 1、pending 23。製品の通信方式・API・DB・品質・運用値は未選定のまま。
 - 今回の発見: 既存Range配信は小さい要求でも全内容hashを2回行い、うち1回はwriterを排他するtransaction内。T06で大きい媒体・並行取得・公開確定区間への影響を検討する。今回の小fixtureの時間だけで負荷許容や不成立を判定せず、内容検査を省略する最適化を採用しない。
 - 未成立の前提: 外部撮影D01／D04／P09のG2A／G2B引渡し、T11で新規実装するG2C、D02のLog／変換資材、実機／実回線の具体条件と早期通信方式G1、具体品質案G3、出力採用G5、実結合G6。T04で確認したin-process隔離範囲を他の接続・実データ操作へ拡張しない。
 - 後続必須: 実写真登録と不明結果復旧、写真での最終鑑賞、実整理／破棄・削除競合／再起動復旧、撮影基盤の残受入。今回の契約試験で完了にしない。
-- 次の実行境界: T05のG1必須観測を揃えてT06の方式判断へ進む。撮影G2待ちでも、T06／T06A成立後のT08／T10など独立backend作業は実行可能。全体未完了のため、`$validate-implementation`はまだ案内・開始しない。
+- 当時はT05の必須観測後にT06へ進み、T06／T06A後は撮影G2待ちでもT08／T10等を進める計画だった。全体未完了で独立検証は開始していない。
+
+引渡し後の再開は[現行の引渡し先](#現行の引渡し先2026-12-14m10)に従う。旧T05の未実施は該当する判断と受入に残す。
